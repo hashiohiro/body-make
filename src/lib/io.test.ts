@@ -60,6 +60,7 @@ function fullData(): AppData {
     ],
     checks: { ...base.checks, enabled: true, sessionMinutes: 90 },
     suppressed: ['axial|2026-03-10'],
+    badgesEarnedAt: { 'streak-1': '2026-03-10' },
   };
 }
 
@@ -83,6 +84,7 @@ describe('書き出したものを読み込み直す', () => {
     expect(back.groupGoals).toEqual(data.groupGoals);
     expect(back.checks).toEqual(data.checks);
     expect(back.suppressed).toEqual(data.suppressed);
+    expect(back.badgesEarnedAt).toEqual(data.badgesEarnedAt);
   });
 
   it('確認の面に出す件数を数える', async () => {
@@ -109,6 +111,7 @@ describe('書き出したものを読み込み直す', () => {
     expect(back.groupGoals).toBeNull();
     expect(back.checks).toBeNull();
     expect(back.settings).toBeNull();
+    expect(back.badgesEarnedAt).toBeNull();
   });
 
   /** 古い形（entries だけを裸で持つ JSON）も読める */

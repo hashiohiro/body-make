@@ -173,6 +173,19 @@ export interface BodyData {
   removeExercise: (id: string) => void;
 }
 
+/** 2 つの獲得日を合わせる。両方にあるものは早いほう（'YYYY-MM-DD' なので文字列で比べられる） */
+function earliestDates(
+  a: AppData['badgesEarnedAt'],
+  b: AppData['badgesEarnedAt'],
+): AppData['badgesEarnedAt'] {
+  const out = { ...a };
+  for (const [id, date] of Object.entries(b)) {
+    const mine = out[id];
+    if (mine == null || date < mine) out[id] = date;
+  }
+  return out;
+}
+
 /**
  * 読み込み済みの記録を受け取って、そこから始める。
  *
@@ -359,6 +372,18 @@ export function useBodyData(initial: AppData): BodyData {
                 ]),
               ) as typeof prev.groupGoals);
 
+      /*
+       * 獲得日。**渡し忘れると、読み込んだ瞬間に全部が今日の日付になる**
+       * （空になったところへ、上の effect が今日を書き込むため）。
+       * 足すときに両方が持っていれば、先に獲ったほうの日を残す。
+       */
+      const badgesEarnedAt =
+        payload.badgesEarnedAt == null
+          ? prev.badgesEarnedAt
+          : mode === 'replace'
+            ? payload.badgesEarnedAt
+            : earliestDates(prev.badgesEarnedAt, payload.badgesEarnedAt);
+
       return sanitizeData({
         version: 3,
         settings: payload.settings ?? prev.settings,
@@ -380,6 +405,7 @@ export function useBodyData(initial: AppData): BodyData {
             : mode === 'replace'
               ? payload.suppressed
               : [...new Set([...prev.suppressed, ...payload.suppressed])],
+        badgesEarnedAt,
       });
     });
   }, []);

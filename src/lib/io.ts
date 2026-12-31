@@ -43,6 +43,8 @@ export interface ImportPayload {
   checks: CheckSettings | null;
   /** 許容済みにした警告 */
   suppressed: string[] | null;
+  /** 実績を獲得した日。記録からは出し直せないので、必ず運ぶ */
+  badgesEarnedAt: AppData['badgesEarnedAt'] | null;
 }
 
 export interface ImportResult extends ImportPayload {
@@ -89,6 +91,7 @@ export async function readImportFile(file: File): Promise<ImportResult> {
     groupGoals: data && 'groupGoals' in raw ? data.groupGoals : null,
     checks: data && 'checks' in raw ? data.checks : null,
     suppressed: data && 'suppressed' in raw ? data.suppressed : null,
+    badgesEarnedAt: data && 'badgesEarnedAt' in raw ? data.badgesEarnedAt : null,
     count: Object.keys(entries).length,
     exerciseCount: exercises?.length ?? 0,
     sessionCount: workouts ? Object.keys(workouts).length : 0,
