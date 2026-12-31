@@ -6,6 +6,7 @@ import { emptyDay, isBlankDay } from '../lib/derive';
 import { createDeriveCache, deriveAll } from '../lib/incremental';
 import { isCardio } from '../lib/exerciseCatalog';
 import {
+  DATA_VERSION,
   PRESET_NAME_MAX,
   demoSeed,
   emptyData,
@@ -385,7 +386,12 @@ export function useBodyData(initial: AppData): BodyData {
             : earliestDates(prev.badgesEarnedAt, payload.badgesEarnedAt);
 
       return sanitizeData({
-        version: 3,
+        /*
+         * **いまの版で渡す。**どちらの側も読み込みの時点で今の形に直してある。
+         * 古い版を名乗ると、種目のレビューの値がカタログから引き直され、
+         * 自分で決めた値が読み込みのたびに戻る（`checkFieldsOf`）。
+         */
+        version: DATA_VERSION,
         settings: payload.settings ?? prev.settings,
         entries,
         exercises,
